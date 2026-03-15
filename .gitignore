@@ -1,0 +1,30 @@
+# Claude Code Sound Bridge — .gitignore
+# Runtime and generated files (produced by install-sounds.sh)
+
+# macOS
+.DS_Store
+._*
+
+# Watcher (generated during install)
+watcher.sh
+watcher.log
+
+# Uninstall script (generated during install)
+uninstall-sounds.sh
+
+# LaunchAgent plist (generated with absolute paths)
+*.plist
+!*.plist.example
+
+# App bundle (built during install)
+ClaudeNotify.app/
+
+# Temp / trash
+.claude-sounds-trash/
+
+# Editor
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
