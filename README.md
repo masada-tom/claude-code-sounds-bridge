@@ -261,16 +261,32 @@ Notification Center stubbornly show the old generic icon.
 **v1.0 — Public release.** All personal identifiers (`com.masada.*`) replaced with project-scoped identifiers (
 `dev.claude-code-sounds.*`). Generated scripts (watcher, uninstall) contain no hardcoded personal paths.
 
+**v1.0.1 — Zombie reap fix.** After ~20 days of uptime, the watcher
+stopped spawning new children silently. Root cause: `afplay &` left
+zombie children the shell never reaped, eventually exhausting the
+process table. Fix: detach all children via
+`( cmd >/dev/null 2>&1 & disown )` subshell pattern + `trap '' CHLD`
+for kernel auto-reap.
+
+**v1.0.2 — Idempotent install fix.** Re-running the installer from
+`~/.claude-sounds/` itself caused `cp` to fail on identical files.
+With `set -e`, this killed the script *after* step 0 had already
+removed the existing ClaudeNotify.app — leaving the system with no
+app at all and notifications falling back to generic icons. Fix:
+use `cmp -s` to test file equality before copying.
+
 ### Summary
 
-| Version   | Symptom                             | Root cause                                 | macOS quirk                                                               |
-|-----------|-------------------------------------|--------------------------------------------|---------------------------------------------------------------------------|
-| v0.1      | Silent notification drop            | `osascript app` → no PSN                   | Apps need a real process launch for notifications                         |
-| v0.2      | Error -67030, no notification       | Post-modification signature invalid        | osacompile signs; any edit breaks it                                      |
-| v0.3      | App absent from Notification Center | App not in ~/Applications                  | Notification permissions require sanctioned paths                         |
-| v0.4      | Dock bounce on every notification   | Missing LSUIElement                        | Background agents must opt out of GUI                                     |
-| v0.5–v0.7 | Stale generic icon                  | Multi-layer icon cache indexed by filename | Icon caches survive file replacement; only name change + full flush works |
-| v1.0      | Hardcoded personal identifiers      | Pre-release oversight                      | N/A — code hygiene for open source                                        |
+| Version   | Symptom                             | Root cause                                             | macOS quirk                                                               |
+|-----------|-------------------------------------|--------------------------------------------------------|---------------------------------------------------------------------------|
+| v0.1      | Silent notification drop            | `osascript app` → no PSN                               | Apps need a real process launch for notifications                         |
+| v0.2      | Error -67030, no notification       | Post-modification signature invalid                    | osacompile signs; any edit breaks it                                      |
+| v0.3      | App absent from Notification Center | App not in ~/Applications                              | Notification permissions require sanctioned paths                         |
+| v0.4      | Dock bounce on every notification   | Missing LSUIElement                                    | Background agents must opt out of GUI                                     |
+| v0.5–v0.7 | Stale generic icon                  | Multi-layer icon cache indexed by filename             | Icon caches survive file replacement; only name change + full flush works |
+| v1.0      | Hardcoded personal identifiers      | Pre-release oversight                                  | N/A — code hygiene for open source                                        |
+| v1.0.1    | Watcher unresponsive after 20d      | Zombie child accumulation                              | Background shells need explicit detach + SIGCHLD handling                 |
+| v1.0.2    | Icon silently reverts to generic    | Installer crashed post-cleanup on `cp` identical files | `set -e` + `cp` return 1 on identical = hidden foot-gun                   |
 
 ### Lessons learned
 

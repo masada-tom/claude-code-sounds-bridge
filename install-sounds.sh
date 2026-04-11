@@ -44,8 +44,12 @@ echo "  ✓ Directories created"
 
 # ── 2. Copy assets from repo to ~/.claude-sounds/ ───────────
 if [ -f "$SCRIPT_DIR/notify.aiff" ]; then
-  cp -f "$SCRIPT_DIR/notify.aiff" "$SOUNDS_DIR/notify.aiff"
-  echo "  ✓ notify.aiff installed"
+  if ! cmp -s "$SCRIPT_DIR/notify.aiff" "$SOUNDS_DIR/notify.aiff" 2>/dev/null; then
+    cp -f "$SCRIPT_DIR/notify.aiff" "$SOUNDS_DIR/notify.aiff"
+    echo "  ✓ notify.aiff installed"
+  else
+    echo "  ✓ notify.aiff up to date"
+  fi
 elif [ ! -f "$SOUNDS_DIR/notify.aiff" ]; then
   cp /System/Library/Sounds/Tink.aiff "$SOUNDS_DIR/notify.aiff"
   echo "  ✓ Default notify sound: Tink.aiff"
